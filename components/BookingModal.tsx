@@ -5,7 +5,9 @@ import { useApp } from "./AppContext";
 import Icon from "./Icon";
 import { SPECIALTIES, SPEC_PRICE, specKey, type Place, type Specialty } from "@/lib/geo";
 import { fmtDate, fmtSum, fmtTime } from "@/lib/format";
+import TelegramLink from "./TelegramLink";
 import type { Lang } from "@/lib/i18n";
+import { serviceFee } from "@/lib/pricing";
 
 export type Booking = {
   id: string;
@@ -21,6 +23,7 @@ export type Booking = {
   phone: string;
   pay: "clinic" | "online";
   price: number;
+  fee?: number; // у старых записей поля нет
   createdAt: string;
   status: "active" | "cancelled";
   sms: "sent" | "demo" | "failed";
@@ -143,6 +146,10 @@ export default function BookingModal({
     if (time && slots.find((s) => s.label === time)?.disabled) setTime(null);
   }, [slots, time]);
 
+  const price = SPEC_PRICE[spec];
+  const fee = serviceFee(price, pay);
+  const total = price + fee;
+
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     if (name.trim().length < 2 || phone.length !== 9 || !time) {
@@ -171,7 +178,8 @@ export default function BookingModal({
       name: name.trim(),
       phone,
       pay,
-      price: SPEC_PRICE[spec],
+      price,
+      fee,
       createdAt: new Date().toISOString(),
       status: "active",
       sms: "demo",
@@ -188,8 +196,6 @@ export default function BookingModal({
     if (typeof Notification === "undefined") return;
     setNotif(await Notification.requestPermission());
   }
-
-  const price = SPEC_PRICE[spec];
 
   return (
     <div className="modal" role="dialog" aria-modal="true" aria-labelledby="bk-title" onClick={onClose}>
@@ -226,12 +232,7 @@ export default function BookingModal({
               <span className="label">{t("bk_date")}</span>
               <div className="days">
                 {days.map((d, i) => (
-                  <button
-                    type="button"
-                    key={i}
-                    aria-pressed={i === day}
-                    onClick={() => setDay(i)}
-                  >
+                  <button type="button" key={i} aria-pressed={i === day} onClick={() => setDay(i)}>
                     <span>{fmtDate(lang, d, { weekday: "short" })}</span>
                     <strong className="num">{d.getDate()}</strong>
                   </button>
@@ -305,9 +306,17 @@ export default function BookingModal({
               </div>
               <div>
                 <span>{t("bk_fee")}</span>
-                <b>{t("bk_free")}</b>
+                <b className="num">{fee > 0 ? `${fmtSum(fee)} so'm` : t("bk_free")}</b>
               </div>
-              <div className="muted" style={{ fontSize: 12.5 }}>{t("bk_price_note")}</div>
+              {pay === "online" && (
+                <div>
+                  <span>{t("bk_total")}</span>
+                  <b className="num">≈ {fmtSum(total)} so'm</b>
+                </div>
+              )}
+              <div className="muted" style={{ fontSize: 12.5 }}>
+                {pay === "online" ? t("bk_fee_note") : t("bk_price_note")}
+              </div>
             </div>
 
             {err && <div className="err" role="alert">{err}</div>}
@@ -346,6 +355,7 @@ function Done({
   const at = new Date(b.at);
   const remindAt = new Date(at.getTime() - 3600_000);
   const texts = smsTexts(lang, t, b);
+  const fee = b.fee ?? 0;
   return (
     <div className="modal__body">
       <div className="ticket" style={{ border: "1px solid var(--rule-strong)" }}>
@@ -361,6 +371,9 @@ function Done({
         </div>
         <div>
           {t(specKey(b.spec))} · <span className="muted">{b.pay === "online" ? t("paid_demo") : t("pay_at_clinic")}</span>
+          {b.pay === "online" && (
+            <span className="muted num"> · ≈ {fmtSum(b.price + fee)} so'm</span>
+          )}
         </div>
         <Barcode code={b.code} />
       </div>
@@ -387,6 +400,8 @@ function Done({
           <p>{texts.remind}</p>
         </div>
       </div>
+
+      <TelegramLink code={b.code} confirmText={texts.confirm} />
 
       {notif !== "unsupported" && (
         <button className="btn btn--ghost" onClick={onNotif} disabled={notif === "granted" || notif === "denied"}>

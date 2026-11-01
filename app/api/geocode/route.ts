@@ -14,6 +14,7 @@ export async function GET(req: Request) {
     if (q) {
       const url = `${NOMINATIM}/search?format=jsonv2&limit=1&countrycodes=uz&q=${encodeURIComponent(q.slice(0, 200))}`;
       const res = await fetch(url, { headers, signal: AbortSignal.timeout(10000), next: { revalidate: 86400 } });
+      if (!res.ok) return NextResponse.json({ error: `nominatim ${res.status}` }, { status: 502 });
       const data = (await res.json()) as { lat: string; lon: string; display_name: string }[];
       if (!data[0]) return NextResponse.json({ error: "not found" }, { status: 404 });
       return NextResponse.json({ lat: Number(data[0].lat), lon: Number(data[0].lon), label: data[0].display_name });
@@ -23,6 +24,7 @@ export async function GET(req: Request) {
     if (lat === null || lon === null) return NextResponse.json({ error: "bad params" }, { status: 400 });
     const url = `${NOMINATIM}/reverse?format=jsonv2&zoom=17&lat=${lat.toFixed(5)}&lon=${lon.toFixed(5)}`;
     const res = await fetch(url, { headers, signal: AbortSignal.timeout(10000), next: { revalidate: 86400 } });
+    if (!res.ok) return NextResponse.json({ error: `nominatim ${res.status}` }, { status: 502 });
     const data = (await res.json()) as {
       address?: Record<string, string>;
       display_name?: string;

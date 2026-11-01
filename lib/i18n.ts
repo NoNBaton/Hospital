@@ -8,6 +8,11 @@ const uz = {
   nav_partners: "Klinikalar uchun",
   theme: "Mavzu",
 
+partner: "Hamkor",
+fam_limit: "Bepul limit tugadi: oyiga 1 ta tahlil. «Oila» obunasi cheklovsiz.",
+nav_family: "Oila",
+nav_about: "Loyiha haqida",
+partner: "Tavsiya · hamkor",
   hero_kicker: "Toshkent · tibbiy navigator",
   hero_title: "Eng yaqin shifoxona, yo'l va navbatsiz yozilish",
   hero_sub:
@@ -16,7 +21,7 @@ const uz = {
   btn_sos: "SOS: eng yaqin shifoxona",
   btn_analyze: "Tahlilni tushuntirish",
   call103: "Tez yordam: 103",
-
+nav_reco: "Tavsiya etamiz",
   st_location: "Joylashuv",
   st_found: "Topildi",
   st_nearest: "Eng yaqini",
@@ -32,6 +37,8 @@ const uz = {
   loc_accuracy: "aniqlik",
   you: "Siz",
 
+
+  
   find_title: "Yaqin atrofdagi shifoxonalar",
   find_sub: "OpenStreetMap ma'lumotlari, real vaqtda. Xaritani bosib boshqa nuqtani tanlash mumkin.",
   search_address: "Manzil yoki mo'ljal: masalan, Chilonzor 9",
@@ -159,7 +166,7 @@ const uz = {
   an_sample_cbc: "Umumiy qon tahlili",
   an_sample_thyroid: "Qalqonsimon bez",
   an_running: "Blank o'qilmoqda…",
-  an_no_key: "Server ANTHROPIC_API_KEY sozlanmagan. Namunani ko'rib chiqing.",
+  an_no_key: "Server GEMINI_API_KEY sozlanmagan. Namunani ko'rib chiqing.",
   an_error: "Tahlilni o'qib bo'lmadi: ",
   an_result: "Natija",
   an_indicator: "Ko'rsatkich",
@@ -198,6 +205,8 @@ const uz = {
   nd_2: "Dori va dozani tavsiya qilmaymiz.",
   nd_3: "Shifokorni almashtirmaymiz — unga yo'naltiramiz.",
   nd_4: "Og'ir holatda kutmang: 103 ga qo'ng'iroq qiling.",
+bk_total: "Jami to'lov",
+bk_fee_note: "Onlayn to'lovda xizmat haqi olinadi. Klinikada to'lasangiz, bepul.",
 
   ft_data: "Xarita va muassasalar: © OpenStreetMap hissadorlari. Marshrut: OSRM.",
   ft_note: "Prototip. Narxlar va klinika ma'lumotlari tekshirilishi kerak.",
@@ -212,7 +221,14 @@ const ru: Dict = {
   nav_bookings: "Мои записи",
   nav_partners: "Для клиник",
   theme: "Тема",
+partner: "Рекомендуем · партнёр",
+bk_total: "Итого к оплате",
+bk_fee_note: "При онлайн-оплате берётся сервисный сбор. Оплата в клинике бесплатна.",
 
+partner: "Партнёр",
+fam_limit: "Бесплатный лимит исчерпан: 1 расшифровка в месяц. Подписка «Семья» без ограничений.",
+nav_family: "Семья",
+nav_about: "О сервисе",
   hero_kicker: "Ташкент · медицинский навигатор",
   hero_title: "Ближайшая больница, маршрут и запись без очереди",
   hero_sub:
@@ -220,6 +236,7 @@ const ru: Dict = {
   btn_locate: "Определить моё местоположение",
   btn_sos: "SOS: ближайшая больница",
   btn_analyze: "Разобрать анализ",
+  nav_reco: "Мы рекомендуем",
   call103: "Скорая: 103",
 
   st_location: "Местоположение",
@@ -364,7 +381,7 @@ const ru: Dict = {
   an_sample_cbc: "Общий анализ крови",
   an_sample_thyroid: "Щитовидная железа",
   an_running: "Читаем бланк…",
-  an_no_key: "На сервере не задан ANTHROPIC_API_KEY. Посмотрите пример.",
+  an_no_key: "На сервере не задан GEMINI_API_KEY. Посмотрите пример.",
   an_error: "Не удалось разобрать анализ: ",
   an_result: "Результат",
   an_indicator: "Показатель",
@@ -415,6 +432,13 @@ const en: Dict = {
   nav_partners: "For clinics",
   theme: "Theme",
 
+bk_total: "Total to pay",
+bk_fee_note: "A service fee applies to online payment. Paying at the clinic is free.",
+
+
+partner: "Recommended · partner",
+fam_limit: "Free limit reached: 1 report per month. The Family plan has no limit.",
+nav_family: "Family",
   hero_kicker: "Tashkent · medical navigator",
   hero_title: "Nearest hospital, a route there and booking without the queue",
   hero_sub:
@@ -461,6 +485,7 @@ const en: Dict = {
   closed: "Closed",
   open_247: "24/7",
   hours_unknown: "Hours unknown",
+  nav_reco: "We recommend",
   emergency: "Emergency",
   no_name: "Unnamed facility",
   km: "km",
@@ -545,7 +570,7 @@ const en: Dict = {
   my_past: "Past",
   paid_demo: "paid (demo)",
   pay_at_clinic: "pay at clinic",
-
+nav_about: "About",
   spec_therapist: "General practitioner",
   spec_pediatrician: "Paediatrician",
   spec_cardiologist: "Cardiologist",
@@ -566,7 +591,7 @@ const en: Dict = {
   an_sample_cbc: "Complete blood count",
   an_sample_thyroid: "Thyroid panel",
   an_running: "Reading the report…",
-  an_no_key: "ANTHROPIC_API_KEY is not set on the server. Try a sample.",
+  an_no_key: "GEMINI_API_KEY is not set on the server. Try a sample.",
   an_error: "Could not read the report: ",
   an_result: "Result",
   an_indicator: "Marker",

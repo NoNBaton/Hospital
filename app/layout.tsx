@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
 import "leaflet/dist/leaflet.css";
 import "./globals.css";
+import Shell from "@/components/Shell";
 
 const sans = IBM_Plex_Sans({
   subsets: ["latin", "cyrillic"],
@@ -27,12 +28,12 @@ export const viewport: Viewport = {
   initialScale: 1,
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#ffffff" },
-    { media: "(prefers-color-scheme: dark)", color: "#0f1011" },
+    { media: "(prefers-color-scheme: dark)", color: "#0a1424" },
   ],
 };
 
-// Mavzuni birinchi chizishdan oldin qo'llaymiz — miltillash bo'lmasin
-const themeScript = `try{var t=localStorage.getItem("nf_theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;var l=localStorage.getItem("nf_lang");if(l)document.documentElement.lang=l}catch(e){}`;
+// Светлая тема по умолчанию; тёмная только если пользователь выбрал её сам
+const themeScript = `try{var t=localStorage.getItem("nf_theme");document.documentElement.dataset.theme=t==="dark"?"dark":"light";var l=localStorage.getItem("nf_lang");if(l)document.documentElement.lang=l}catch(e){document.documentElement.dataset.theme="light"}`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -40,7 +41,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
-      <body>{children}</body>
+      <body>
+        <Shell>{children}</Shell>
+      </body>
     </html>
   );
 }

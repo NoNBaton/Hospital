@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useApp } from "./AppContext";
+import { useSession } from "./SessionContext";
 import Icon from "./Icon";
 import { SAMPLE_CBC, SAMPLE_THYROID, type AnItem, type Analysis } from "@/lib/samples";
 import { specKey, type Specialty } from "@/lib/geo";
@@ -9,15 +10,27 @@ import type { TKey } from "@/lib/i18n";
 
 type Img = { media_type: "image/jpeg"; data: string; preview: string };
 
+const AUTH_MSG = {
+  uz: "Tahlilni tushuntirish uchun akkauntga kiring. Namunalar kirishsiz ishlaydi.",
+  ru: "Чтобы разобрать анализ, войдите в аккаунт. Примеры работают без входа.",
+  en: "Log in to explain a report. Samples work without logging in.",
+} as const;
+
+const RETRY = { uz: "Qayta urinish", ru: "Повторить", en: "Retry" } as const;
+
 // Rasmni 1600 px gacha kichraytirib JPEG ga o'tkazamiz — so'rov yengil bo'lsin
+// Rasmni 1280 px gacha kichraytirib JPEG ga o'tkazamiz — so'rov yengil bo'lsin
+// Rasmni 2000 px gacha kichraytirib JPEG ga o'tkazamiz — mayda raqamlar o'qilishi uchun
 async function prepare(file: File): Promise<Img> {
   const bmp = await createImageBitmap(file);
-  const k = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+  const k = Math.min(1, 2000 / Math.max(bmp.width, bmp.height));
   const c = document.createElement("canvas");
   c.width = Math.round(bmp.width * k);
   c.height = Math.round(bmp.height * k);
-  c.getContext("2d")!.drawImage(bmp, 0, 0, c.width, c.height);
-  const url = c.toDataURL("image/jpeg", 0.86);
+  const ctx = c.getContext("2d")!;
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(bmp, 0, 0, c.width, c.height);
+  const url = c.toDataURL("image/jpeg", 0.9);
   return { media_type: "image/jpeg", data: url.split(",")[1], preview: url };
 }
 
@@ -31,14 +44,27 @@ const STATUS_KEY: Record<AnItem["status"], TKey> = {
 
 export default function AnalysisBlock({ onFindDoctor }: { onFindDoctor: (s: Specialty) => void }) {
   const { t, lang } = useApp();
+  const { me, refresh, openAuth } = useSession();
   const [imgs, setImgs] = useState<Img[]>([]);
   const [over, setOver] = useState(false);
   const [state, setState] = useState<"idle" | "loading" | "ok" | "error">("idle");
   const [error, setError] = useState<string | null>(null);
+  const [limit, setLimit] = useState(false);
   const [result, setResult] = useState<{ a: Analysis; sample: null | "cbc" | "thyroid" } | null>(null);
   const [open, setOpen] = useState<number | null>(null);
   const [shown, setShown] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
+  const pending = useRef<Img[] | null>(null);
+
+  // После входа повторяем отложенную загрузку
+  useEffect(() => {
+    if (me?.user && pending.current) {
+      const p = pending.current;
+      pending.current = null;
+      run(p);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [me?.user]);
 
   // Namuna tanlanganda til almashsa, matn ham almashadi
   useEffect(() => {
@@ -64,24 +90,57 @@ export default function AnalysisBlock({ onFindDoctor }: { onFindDoctor: (s: Spec
   }
 
   async function run(images: Img[]) {
-    setState("loading");
     setError(null);
+    setLimit(false);
     setResult(null);
+
+    // Не вошли: просим войти, загрузка повторится сама после входа
+    if (me && !me.user) {
+      pending.current = images;
+      setError(AUTH_MSG[lang]);
+      setState("error");
+      openAuth();
+      return;
+    }
+    // Быстрая проверка лимита (окончательно лимит проверяет сервер)
+    if (me?.plan && !me.plan.paid && me.plan.used >= me.plan.limit) {
+      setError(t("fam_limit"));
+      setLimit(true);
+      setState("error");
+      return;
+    }
+
+    setState("loading");
     try {
       const res = await fetch("/api/analyze", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ lang, images: images.map(({ media_type, data }) => ({ media_type, data })) }),
       });
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
       if (res.status === 501) {
         setError(t("an_no_key"));
         setState("error");
         return;
       }
-      if (!res.ok) throw new Error(data.error || res.status);
+      if (res.status === 401) {
+        pending.current = images;
+        setError(AUTH_MSG[lang]);
+        setState("error");
+        openAuth();
+        return;
+      }
+      if (res.status === 402) {
+        setError(t("fam_limit"));
+        setLimit(true);
+        setState("error");
+        refresh();
+        return;
+      }
+      if (!res.ok) throw new Error(data.error || String(res.status));
       setResult({ a: data as Analysis, sample: null });
       setState("ok");
+      refresh(); // история и счётчик лимита обновятся (сохранил сервер)
     } catch (e) {
       setError(t("an_error") + (e instanceof Error ? e.message : String(e)));
       setState("error");
@@ -91,6 +150,8 @@ export default function AnalysisBlock({ onFindDoctor }: { onFindDoctor: (s: Spec
   function sample(k: "cbc" | "thyroid") {
     setImgs([]);
     setError(null);
+    setLimit(false);
+    pending.current = null;
     setResult({ a: (k === "cbc" ? SAMPLE_CBC : SAMPLE_THYROID)(lang), sample: k });
     setState("ok");
     setOpen(null);
@@ -126,7 +187,10 @@ export default function AnalysisBlock({ onFindDoctor }: { onFindDoctor: (s: Spec
             accept="image/jpeg,image/png,image/webp"
             multiple
             hidden
-            onChange={(e) => e.target.files && addFiles(e.target.files)}
+            onChange={(e) => {
+              if (e.target.files) addFiles(e.target.files);
+              e.target.value = ""; // тот же файл можно выбрать повторно
+            }}
           />
         </div>
         {imgs.length > 0 && (
@@ -180,6 +244,16 @@ export default function AnalysisBlock({ onFindDoctor }: { onFindDoctor: (s: Spec
             <Icon name="alert" size={24} />
             <span>{error}</span>
             <div className="chips">
+              {limit && (
+                <a className="btn btn--accent btn--sm" href="/family">
+                  {t("nav_family")}
+                </a>
+              )}
+              {!limit && imgs.length > 0 && (
+                <button className="btn btn--accent btn--sm" onClick={() => run(imgs)}>
+                  <Icon name="spinner" size={14} /> {RETRY[lang]}
+                </button>
+              )}
               <button className="btn btn--sm" onClick={() => sample("cbc")}>
                 {t("an_sample_cbc")}
               </button>

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import type * as L from "leaflet";
 import type { LatLon, Place } from "@/lib/geo";
-
+import { isPartner } from "@/lib/partners";
 type Props = {
   center: LatLon | null;
   accuracy: number | null;
@@ -33,6 +33,7 @@ export default function MapView(props: Props) {
   const pins = useRef<L.LayerGroup | null>(null);
   const line = useRef<L.LayerGroup | null>(null);
   const markerById = useRef(new Map<string, L.Marker>());
+  const touched = useRef(false); // foydalanuvchi xaritani o'zi surdi/kattalashtirdi
   const cb = useRef(props);
   cb.current = props;
   const [ready, setReady] = useState(false);
@@ -40,6 +41,11 @@ export default function MapView(props: Props) {
   // Xaritani bir marta yaratamiz; Leaflet faqat brauzerda yuklanadi
   useEffect(() => {
     let cancelled = false;
+    let ro: ResizeObserver | null = null;
+    const node = el.current;
+    const markTouched = () => {
+      touched.current = true;
+    };
     (async () => {
       const Lmod = (await import("leaflet")).default;
       if (cancelled || !el.current || map.current) return;
@@ -56,10 +62,37 @@ export default function MapView(props: Props) {
       pins.current = Lmod.layerGroup().addTo(m);
       m.on("click", (e: L.LeafletMouseEvent) => cb.current.onPick({ lat: e.latlng.lat, lon: e.latlng.lng }));
       map.current = m;
+      requestAnimationFrame(() => m.invalidateSize());
+
+      // Faqat haqiqiy foydalanuvchi harakatlari (fitBounds o'zi zoomstart chiqaradi, shuning uchun u emas)
+      el.current.addEventListener("pointerdown", markTouched);
+      el.current.addEventListener("wheel", markTouched, { passive: true });
+
+      // Konteyner o'lchami o'zgarganda (marshrut paneli chiqqanda) Leaflet'ga xabar beramiz,
+      // aks holda kulrang chiziqlar chiqadi va bosish noto'g'ri nuqtaga tushadi.
+      // Foydalanuvchi xaritaga tegmagan bo'lsa, radiusni qaytadan sig'diramiz.
+      ro = new ResizeObserver(() => {
+        const mm = map.current;
+        const Lm = lib.current;
+        if (!mm || !Lm) return;
+        mm.invalidateSize();
+        const c = cb.current.center;
+        if (c && !touched.current && !cb.current.selectedId) {
+          // toBounds принимает размер стороны квадрата в метрах, поэтому радиус * 2
+          mm.fitBounds(Lm.latLng(c.lat, c.lon).toBounds(cb.current.radius * 2), {
+            padding: [16, 16],
+            animate: false,
+          });
+        }
+      });
+      ro.observe(el.current);
       setReady(true);
     })();
     return () => {
       cancelled = true;
+      ro?.disconnect();
+      node?.removeEventListener("pointerdown", markTouched);
+      node?.removeEventListener("wheel", markTouched);
       map.current?.remove();
       map.current = null;
       setReady(false);
@@ -70,6 +103,7 @@ export default function MapView(props: Props) {
   useEffect(() => {
     const Lm = lib.current;
     if (!Lm || !map.current || !me.current || !props.center) return;
+    touched.current = false; // yangi nuqta yoki radius — xaritani qaytadan sig'diramiz
     me.current.clearLayers();
     const c: L.LatLngExpression = [props.center.lat, props.center.lon];
     const ring = Lm.circle(c, {
@@ -99,6 +133,7 @@ export default function MapView(props: Props) {
       .bindTooltip(esc(props.youLabel), { className: "tip", direction: "top", offset: [0, -10] })
       .addTo(me.current);
     // flyTo fondagi vkladkada rAF to'xtaganda yarim yo'lda qotib qoladi — fitBounds ishonchliroq
+    map.current.invalidateSize();
     map.current.fitBounds(ring.getBounds(), { padding: [16, 16], animate: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [props.center?.lat, props.center?.lon, props.radius, props.accuracy, props.youLabel, ready]);
@@ -111,7 +146,7 @@ export default function MapView(props: Props) {
     markerById.current.clear();
     props.places.forEach((p, i) => {
       const sel = p.id === props.selectedId;
-      const html = `<div class="pin pin--${p.kind}${sel ? " pin--sel" : ""}">${i + 1}</div>`;
+      const html = `<div class="pin pin--${p.kind}${isPartner(p) ? " pin--partner" : ""}${sel ? " pin--sel" : ""}">${i + 1}</div>`;
       const mk = Lm.marker([p.lat, p.lon], {
         icon: Lm.divIcon({ className: "pin-wrap", html, iconSize: [26, 26], iconAnchor: [13, 13] }),
         zIndexOffset: sel ? 1000 : 0,
@@ -150,14 +185,12 @@ export default function MapView(props: Props) {
       weight: 9,
       opacity: 0.9,
       interactive: false,
-    }).addTo(
-      line.current,
-    );
+    }).addTo(line.current);
     const pl = Lm.polyline(props.route, {
-      color: "#c8102e",
+      color: "#2563eb",
       weight: 4.5,
       opacity: 1,
-      lineCap: "square",
+      lineCap: "round",
       className: "route-line",
       interactive: false,
     }).addTo(line.current);

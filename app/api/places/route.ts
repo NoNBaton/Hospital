@@ -1,12 +1,17 @@
 import { NextResponse } from "next/server";
 import type { Place, PlaceKind } from "@/lib/geo";
 import { OSM_UA, num } from "@/lib/osm";
-
+import { partnerFlag } from "@/lib/server/db";
 // Overpass — asosiy manba (ish vaqti, telefon, bo'limlar). Band bo'lsa — Nominatim zaxirasi.
 const ENDPOINTS: [string, number][] = [
-  ["https://overpass-api.de/api/interpreter", 6000],
-  ["https://overpass.private.coffee/api/interpreter", 3000],
+  ["https://overpass-api.de/api/interpreter", 12000],
+  ["https://overpass.kumi.systems/api/interpreter", 12000],
+  ["https://overpass.private.coffee/api/interpreter", 12000],
 ];
+
+// Последний удачный ответ по точке: отдаём его, если все серверы OSM недоступны
+const lastGood = new Map<string, { places: Place[]; source: string }>();
+
 const NOMINATIM = "https://nominatim.openstreetmap.org/search";
 const KINDS: PlaceKind[] = ["hospital", "clinic", "doctors", "dentist", "pharmacy"];
 
@@ -69,6 +74,7 @@ export async function GET(req: Request) {
   const la = lat.toFixed(4);
   const lo = lon.toFixed(4);
   const around = `(around:${Math.round(r)},${la},${lo})`;
+  const cacheKey = `${la}|${lo}|${Math.round(r)}`;
   const query = `[out:json][timeout:20];
 (
   nwr["amenity"~"^(hospital|clinic|doctors|dentist|pharmacy)$"]${around};
@@ -87,32 +93,42 @@ out center tags 400;`;
         next: { revalidate: 3600 },
       });
       if (!res.ok) {
-        lastError = `${url} → ${res.status}`;
+        lastError += `${url} → ${res.status} · `;
         continue;
       }
       const data = (await res.json()) as { elements?: OsmElement[] };
-      return ok(dedupe((data.elements || []).map(normalize)), new URL(url).host);
+      const places = dedupe((data.elements || []).map(normalize));
+      const source = new URL(url).host;
+      if (places.length) lastGood.set(cacheKey, { places, source });
+      return ok(places, source);
     } catch (e) {
-      lastError = `${url} → ${e instanceof Error ? e.message : String(e)}`;
+      lastError += `${url} → ${e instanceof Error ? e.message : String(e)} · `;
     }
   }
 
+  // Overpass недоступен: сначала отдаём последний удачный результат (мгновенно)
+  const stale = lastGood.get(cacheKey);
+  if (stale) return ok(stale.places, `${stale.source} (cache)`);
+
+  // Иначе медленный запасной вариант
   try {
     const places = await fromNominatim(lat, lon, r, req.headers.get("accept-language"));
-    if (places.length) return ok(places, "nominatim.openstreetmap.org");
+    if (places.length) {
+      lastGood.set(cacheKey, { places, source: "nominatim.openstreetmap.org" });
+      return ok(places, "nominatim.openstreetmap.org");
+    }
   } catch (e) {
-    lastError += ` · nominatim → ${e instanceof Error ? e.message : String(e)}`;
+    lastError += `nominatim → ${e instanceof Error ? e.message : String(e)}`;
   }
   return NextResponse.json({ error: "osm unavailable", detail: lastError }, { status: 502 });
 }
 
 function ok(places: Place[], source: string) {
   return NextResponse.json(
-    { places, source },
+    { places: places.map((p) => ({ ...p, partner: partnerFlag(p) })), source },
     { headers: { "Cache-Control": "public, s-maxage=3600, stale-while-revalidate=86400" } },
   );
 }
-
 function dedupe(list: (Place | null)[]): Place[] {
   const seen = new Set<string>();
   const out: Place[] = [];

@@ -17,6 +17,7 @@ export type Place = {
   hours: string | null;
   emergency: boolean;
   speciality: string | null;
+    partner?: boolean;
 };
 
 export type RouteMode = "car" | "foot" | "bike";

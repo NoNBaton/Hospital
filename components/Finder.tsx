@@ -1,9 +1,10 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useApp } from "./AppContext";
 import Icon from "./Icon";
+import { isPartner } from "@/lib/partners";
 import { bearing, haversine, openState, type LatLon, type Place, type PlaceKind, type RouteMode, type RouteResult } from "@/lib/geo";
 import { fmtDist, fmtDur, fmtTime, stepIcon, stepText } from "@/lib/format";
 import type { TKey } from "@/lib/i18n";
@@ -112,6 +113,12 @@ export default function Finder(p: Props) {
 
   const sel = p.selected;
   const now = new Date();
+
+  // Barqaror massiv: aks holda har soniyada (soat yangilanganda) pinlar qayta chiziladi va miltillaydi
+  const mapPlaces = useMemo(
+    () => (sel && !p.places.some((x) => x.id === sel.id) ? [...p.places, sel] : p.places),
+    [p.places, sel],
+  );
 
   return (
     <div className="finder reveal">
@@ -239,6 +246,7 @@ export default function Finder(p: Props) {
                         {st === "open" && <span className="tag tag--ok">{t("open_now")}</span>}
                         {st === "closed" && <span className="tag tag--bad">{t("closed")}</span>}
                         {pl.emergency && <span className="tag tag--warn">{t("emergency")}</span>}
+                      {isPartner(pl) && <span className="tag tag--partner">{t("partner")}</span>}
                       </span>
                     </span>
                     <span className="item__dist">
@@ -261,7 +269,7 @@ export default function Finder(p: Props) {
             center={p.loc}
             accuracy={p.loc?.accuracy ?? null}
             radius={p.radius}
-            places={sel && !p.places.some((x) => x.id === sel.id) ? [...p.places, sel] : p.places}
+            places={mapPlaces}
             selectedId={sel?.id ?? null}
             route={p.route?.coords ?? null}
             dark={theme === "dark"}

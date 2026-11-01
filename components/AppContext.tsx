@@ -47,8 +47,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     } catch {}
     const attr = document.documentElement.dataset.theme;
     if (attr === "dark" || attr === "light") setTheme(attr);
-    else setTheme(window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
-  }, []);
+  else setTheme("light");
+  }
+  , []);
 
   const setLang = useCallback((l: Lang) => {
     setLangState(l);
