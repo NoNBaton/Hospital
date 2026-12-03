@@ -14,6 +14,7 @@ const uz = {
 fam_limit: "Bepul limit tugadi: oyiga 1 ta tahlil. «Oila» obunasi cheklovsiz.",
 nav_family: "Oila",
 nav_about: "Loyiha haqida",
+nav_reco: "Tavsiya etamiz",
 partner: "Tavsiya · hamkor",
   hero_kicker: "Toshkent · tibbiy navigator",
   hero_title: "Eng yaqin shifoxona, yo'l va navbatsiz yozilish",
