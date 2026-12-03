@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import type { Place, PlaceKind } from "@/lib/geo";
 import { OSM_UA, num } from "@/lib/osm";
-import { partnerFlag } from "@/lib/server/db";
+import { loadDb, partnerFlag } from "@/lib/server/db";
 // Overpass — asosiy manba (ish vaqti, telefon, bo'limlar). Band bo'lsa — Nominatim zaxirasi.
 const ENDPOINTS: [string, number][] = [
   ["https://overpass-api.de/api/interpreter", 12000],
@@ -123,7 +123,12 @@ out center tags 400;`;
   return NextResponse.json({ error: "osm unavailable", detail: lastError }, { status: 502 });
 }
 
-function ok(places: Place[], source: string) {
+async function ok(places: Place[], source: string) {
+  try {
+    await loadDb();
+  } catch {
+    // без базы карта всё равно работает, просто без пометок «Рекомендуем»
+  }
   return NextResponse.json(
     { places: places.map((p) => ({ ...p, partner: partnerFlag(p) })), source },
     { headers: { "Cache-Control": "public, s-maxage=3600, stale-while-revalidate=86400" } },

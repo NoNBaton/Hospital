@@ -2,6 +2,7 @@ import fs from "fs";
 import os from "os";
 import path from "path";
 import crypto from "crypto";
+import { neon } from "@neondatabase/serverless";
 import type { Entry, Marker, Member } from "@/lib/family";
 import { FREE_PER_MONTH } from "@/lib/pricing";
 
@@ -19,26 +20,55 @@ type EntryRow = Entry & { userId: string };
 export type PartnerRow = { id: string; match: string; until: string };
 type DB = { users: User[]; members: MemberRow[]; entries: EntryRow[]; partners: PartnerRow[] };
 
-// База лежит в домашней папке, вне проекта: dev-сервер не перезагружается при записи
+// Хранилище: Neon Postgres, если задан DATABASE_URL (Vercel), иначе файл (локальная разработка).
+// В Neon вся база лежит одной JSON-строкой в таблице kv.
 const FILE = process.env.DB_FILE || path.join(os.homedir(), ".navbat-free", "db.json");
-// globalThis: в dev у каждого роута может быть своя копия модуля, а база должна быть одна
-const g = globalThis as unknown as { __nfdb?: DB };
+const g = globalThis as unknown as { __nfdb?: DB; __nfready?: boolean };
+const empty = (): DB => ({ users: [], members: [], entries: [], partners: [] });
+const sql = () => (process.env.DATABASE_URL ? neon(process.env.DATABASE_URL) : null);
 
-export function db(): DB {
-  if (!g.__nfdb) {
-    try {
-      g.__nfdb = JSON.parse(fs.readFileSync(FILE, "utf8")) as DB;
-    } catch {
-      g.__nfdb = { users: [], members: [], entries: [], partners: [] };
+/** Вызывать в начале каждого роута, который читает или пишет данные */
+export async function loadDb(): Promise<DB> {
+  const q = sql();
+  let data: DB | null = null;
+  if (q) {
+    if (!g.__nfready) {
+      await q`CREATE TABLE IF NOT EXISTS kv (key text PRIMARY KEY, value jsonb NOT NULL)`;
+      g.__nfready = true;
     }
-    g.__nfdb.partners ??= [];
+    const rows = (await q`SELECT value FROM kv WHERE key = 'db'`) as { value: DB }[];
+    data = rows[0]?.value ?? null;
+  } else if (!g.__nfdb) {
+    try {
+      data = JSON.parse(fs.readFileSync(FILE, "utf8")) as DB;
+    } catch {
+      data = null;
+    }
+  } else {
+    return g.__nfdb;
   }
+  const fresh = data ?? empty();
+  fresh.partners ??= [];
+  // обновляем объект на месте: ссылки, уже взятые параллельными запросами, остаются валидными
+  g.__nfdb = g.__nfdb ? Object.assign(g.__nfdb, fresh) : fresh;
   return g.__nfdb;
 }
 
-export function save() {
-  fs.mkdirSync(path.dirname(FILE), { recursive: true });
+/** Синхронный доступ к данным, загруженным через loadDb() в этом же запросе */
+export function db(): DB {
+  if (!g.__nfdb) throw new Error("db not loaded: call await loadDb() first");
+  return g.__nfdb;
+}
+
+export async function save() {
   const data = JSON.stringify(db());
+  const q = sql();
+  if (q) {
+    await q`INSERT INTO kv (key, value) VALUES ('db', ${data}::jsonb)
+            ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value`;
+    return;
+  }
+  fs.mkdirSync(path.dirname(FILE), { recursive: true });
   try {
     const tmp = FILE + ".tmp";
     fs.writeFileSync(tmp, data);
@@ -71,8 +101,8 @@ type AnalysisLike = {
 };
 
 /** Сохраняет только числовые показатели. Фото бланка на сервере не хранится. */
-export function saveAnalysis(userId: string, a: AnalysisLike) {
-  const d = db();
+export async function saveAnalysis(userId: string, a: AnalysisLike) {
+  const d = await loadDb();
   const owner = d.members.find((m) => m.userId === userId);
   if (!owner) return;
   const markers: Marker[] = a.items
@@ -88,7 +118,7 @@ export function saveAnalysis(userId: string, a: AnalysisLike) {
     doctor: a.doctor ?? "",
     markers,
   });
-  save();
+  await save();
 }
 
 export function snapshot(u: User) {
@@ -107,6 +137,7 @@ export function snapshot(u: User) {
 export function partnerFlag(p: { id: string; name: string | null }): boolean {
   const now = Date.now();
   const name = (p.name ?? "").toLowerCase();
+  if (!g.__nfdb) return false;
   return db().partners.some(
     (x) => new Date(x.until).getTime() > now && (x.match === p.id || (x.match.length >= 4 && name.includes(x.match.toLowerCase()))),
   );

@@ -1,6 +1,6 @@
 import crypto from "crypto";
 import { NextResponse } from "next/server";
-import { db, newId, save } from "@/lib/server/db";
+import { loadDb, newId, save } from "@/lib/server/db";
 import { hashPw, ipOf, setSession, throttled } from "@/lib/server/auth";
 
 export const runtime = "nodejs";
@@ -14,7 +14,7 @@ export async function POST(req: Request) {
     const name = String(b.name || "").trim().slice(0, 40);
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return NextResponse.json({ error: "bad_email" }, { status: 400 });
     if (pw.length < 8 || pw.length > 100) return NextResponse.json({ error: "bad_password" }, { status: 400 });
-    const d = db();
+    const d = await loadDb();
     if (d.users.some((u) => u.email === email)) return NextResponse.json({ error: "exists" }, { status: 409 });
     const salt = crypto.randomBytes(16).toString("hex");
     const user = {
@@ -26,9 +26,17 @@ export async function POST(req: Request) {
       createdAt: new Date().toISOString(),
       planUntil: null,
     };
+    const member = { id: newId(), userId: user.id, name: "" };
     d.users.push(user);
-    d.members.push({ id: newId(), userId: user.id, name: "" });
-    save();
+    d.members.push(member);
+    try {
+      await save();
+    } catch (err) {
+      // откат, чтобы неудачная запись не оставила «призрачного» пользователя в памяти
+      d.users.pop();
+      d.members.pop();
+      throw err;
+    }
     await setSession(user.id);
     return NextResponse.json({ ok: true });
   } catch (e) {

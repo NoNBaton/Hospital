@@ -25,7 +25,7 @@ export async function POST(req: Request) {
       } else {
         u.planUntil = null;
       }
-      save();
+      await save();
     } else if (b.action === "member") {
       if (!isPaid(u)) return NextResponse.json({ error: "plan_required" }, { status: 402 });
       const name = String(b.name || "").trim().slice(0, 30);
@@ -34,7 +34,7 @@ export async function POST(req: Request) {
         return NextResponse.json({ error: "max_members" }, { status: 400 });
       }
       d.members.push({ id: newId(), userId: u.id, name });
-      save();
+      await save();
     } else {
       return NextResponse.json({ error: "bad_action" }, { status: 400 });
     }

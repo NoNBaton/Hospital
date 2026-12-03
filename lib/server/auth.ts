@@ -1,6 +1,6 @@
 import crypto from "crypto";
 import { cookies } from "next/headers";
-import { db, type User } from "./db";
+import { db, loadDb, type User } from "./db";
 
 const COOKIE = "nf_session";
 const DAYS = 30;
@@ -40,6 +40,7 @@ export async function currentUser(): Promise<User | null> {
   if (sig.length !== exp.length || !crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(exp))) return null;
   const [uid, until] = body.split(".");
   if (Number(until) < Date.now()) return null;
+  await loadDb();
   return db().users.find((u) => u.id === uid) ?? null;
 }
 

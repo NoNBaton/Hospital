@@ -216,7 +216,7 @@ export async function POST(req: Request) {
             const text = (cand?.content?.parts || []).map((p) => p.text ?? "").join("").trim();
             if (text) {
               const parsed = JSON.parse(text);
-              if (parsed.readable) saveAnalysis(user.id, parsed); // только числа, без фото
+              if (parsed.readable) await saveAnalysis(user.id, parsed); // только числа, без фото
               return NextResponse.json(parsed);
             }
             lastStatus = 503;
