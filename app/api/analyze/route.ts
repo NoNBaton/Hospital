@@ -7,7 +7,7 @@ import { FREE_PER_MONTH } from "@/lib/pricing";
 export const runtime = "nodejs";
 export const maxDuration = 90;
 
-const PRIMARY = process.env.GEMINI_MODEL || "gemini-3.8-flash";
+const PRIMARY = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
 // Необязательно: запасные модели через запятую, например GEMINI_FALLBACK_MODEL=model-a,model-b
 const FALLBACKS = (process.env.GEMINI_FALLBACK_MODEL || "")
   .split(",")

@@ -2,14 +2,15 @@
 
 import { useApp } from "./AppContext";
 import Icon from "./Icon";
+import RecoDoctors from "./RecoDoctors";
 import { isPartner } from "@/lib/partners";
 import { KIND_KEY } from "./Finder";
 import type { Place } from "@/lib/geo";
 
 const TXT = {
-  uz: { empty: "Yaqin atrofda tavsiya etilgan klinikalar hozircha yo'q.", note: "«Tavsiya · hamkor» belgisi bor klinikalar joylashtirish uchun haq to'laydi.", show: "Xaritada" },
-  ru: { empty: "Рекомендуемых клиник рядом пока нет.", note: "Клиники с пометкой «Рекомендуем · партнёр» платят за размещение.", show: "На карте" },
-  en: { empty: "No recommended clinics nearby yet.", note: "Clinics marked “Recommended · partner” pay for placement.", show: "On map" },
+  uz: { empty: "Yaqin atrofda tavsiya etilgan klinikalar hozircha yo'q.", note: "«Tavsiya · hamkor» belgisi bor klinikalar joylashtirish uchun haq to'laydi.", show: "Xaritada", demoTitle: "Namunaviy shifokorlar" },
+  ru: { empty: "Рекомендуемых клиник рядом пока нет.", note: "Клиники с пометкой «Рекомендуем · партнёр» платят за размещение.", show: "На карте", demoTitle: "Примеры врачей" },
+  en: { empty: "No recommended clinics nearby yet.", note: "Clinics marked “Recommended · partner” pay for placement.", show: "On map", demoTitle: "Sample doctors" },
 } as const;
 
 export default function Recommended({
@@ -27,7 +28,17 @@ export default function Recommended({
   const L = TXT[lang];
   const list = places.filter((p) => isPartner(p)).slice(0, 3);
 
-  if (!list.length) return <div className="empty reveal">{L.empty}</div>;
+  // Партнёров нет: показываем демо-врачей вместо пустой рамки
+  if (!list.length) {
+    return (
+      <div className="reveal">
+        <div className="muted" style={{ marginBottom: 6 }}>{L.empty}</div>
+        <h2 style={{ fontSize: 22, fontWeight: 700, margin: "14px 0 14px" }}>{L.demoTitle}</h2>
+        <RecoDoctors />
+        <div className="muted" style={{ fontSize: 12.5, marginTop: 10 }}>{L.note}</div>
+      </div>
+    );
+  }
 
   return (
     <div className="reveal">

@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useApp } from "./AppContext";
 import Icon from "./Icon";
+import RadarLoader from "./RadarLoader";
 import { isPartner } from "@/lib/partners";
 import { bearing, haversine, openState, type LatLon, type Place, type PlaceKind, type RouteMode, type RouteResult } from "@/lib/geo";
 import { fmtDist, fmtDur, fmtTime, stepIcon, stepText } from "@/lib/format";
@@ -203,13 +204,8 @@ export default function Finder(p: Props) {
         </div>
 
         <div className="list" ref={listRef}>
-          {p.placesState === "loading" &&
-            Array.from({ length: 6 }).map((_, i) => (
-              <div className="skel" key={i}>
-                <i style={{ width: "70%" }} />
-                <i style={{ width: "45%" }} />
-              </div>
-            ))}
+{p.placesState === "loading" && <RadarLoader />}
+
           {p.placesState === "error" && (
             <div className="empty" style={{ margin: 16 }}>
               <Icon name="alert" />

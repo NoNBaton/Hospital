@@ -3,7 +3,7 @@
 import { useApp } from "./AppContext";
 
 type L = { uz: string; ru: string; en: string };
-type Doc = {
+export type Doc = {
   name: L;
   spec: L;
   clinic: string;
@@ -14,7 +14,7 @@ type Doc = {
   hue: number;
 };
 
-const DOCS: Doc[] = [
+export const DOCS: Doc[] = [
   {
     name: { uz: "Dilshod Karimov", ru: "Дилшод Каримов", en: "Dilshod Karimov" },
     spec: { uz: "Terapevt", ru: "Терапевт", en: "General practitioner" },
@@ -71,6 +71,7 @@ const TXT = {
   next: { uz: "Eng yaqin vaqt", ru: "Ближайшее время", en: "Next slot" },
   book: { uz: "Yozilish", ru: "Записаться", en: "Book" },
   demo: { uz: "Namunaviy ma'lumotlar", ru: "Демо-данные", en: "Demo data" },
+  none: { uz: "Hech narsa topilmadi", ru: "Ничего не найдено", en: "Nothing found" },
 } as const;
 
 function initials(n: string) {
@@ -81,14 +82,32 @@ function initials(n: string) {
     .slice(0, 2);
 }
 
-export default function RecoDoctors() {
+export default function RecoDoctors({
+  query = "",
+  spec = "",
+}: {
+  query?: string;
+  spec?: string; // spec.en, например "Cardiologist"; пусто = все
+}) {
   const { lang } = useApp();
+  const q = query.trim().toLowerCase();
+
+  const list = DOCS.filter((d) => {
+    if (spec && d.spec.en !== spec) return false;
+    if (!q) return true;
+    return [d.name[lang], d.name.en, d.spec[lang], d.clinic].some((s) =>
+      s.toLowerCase().includes(q),
+    );
+  });
 
   return (
     <div>
       <div className="reco__demo">{TXT.demo[lang]}</div>
+
+      {list.length === 0 && <p style={{ opacity: 0.7 }}>{TXT.none[lang]}</p>}
+
       <div className="reco">
-        {DOCS.map((d) => {
+        {list.map((d) => {
           const name = d.name[lang];
           return (
             <article className="reco__card" key={d.name.en}>

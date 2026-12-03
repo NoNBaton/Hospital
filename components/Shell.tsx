@@ -7,9 +7,11 @@ import { AuthBar, SessionProvider } from "./SessionContext";
 import { BookingsProvider, useBookings } from "./BookingsContext";
 import { PlacesProvider } from "./PlacesContext";
 import Icon from "./Icon";
-import { LANGS } from "@/lib/i18n";
-import { NAV } from "@/lib/nav";
+import Splash from "./Splash";
 import Logo from "./Logo";
+import { LANGS } from "@/lib/i18n";
+import { NAV, FOOTER_NAV } from "@/lib/nav";
+
 export default function Shell({ children }: { children: React.ReactNode }) {
   return (
     <AppProvider>
@@ -31,11 +33,13 @@ function Chrome({ children }: { children: React.ReactNode }) {
 
   return (
     <>
+      <Splash />
+
       <header className="header">
         <div className="wrap header__in">
-  <Link href="/" className="logo" aria-label="Navbat-free">
-  <Logo />
-</Link>
+          <Link href="/" className="logo" aria-label="Navbat-free">
+            <Logo />
+          </Link>
           <nav className="nav" aria-label="Main">
             {NAV.map((n) => (
               <Link key={n.href} href={n.href} aria-current={path === n.href ? "page" : undefined}>
@@ -66,7 +70,14 @@ function Chrome({ children }: { children: React.ReactNode }) {
       <main>{children}</main>
 
       <footer className="footer">
-        <div className="wrap footer__in">
+        <div className="wrap footer__in" style={{ flexWrap: "wrap", gap: 16 }}>
+          <nav aria-label="Footer" style={{ display: "flex", flexWrap: "wrap", gap: 20 }}>
+            {FOOTER_NAV.map((n) => (
+              <Link key={n.href} href={n.href} aria-current={path === n.href ? "page" : undefined}>
+                {t(n.key)}
+              </Link>
+            ))}
+          </nav>
           <span>{t("ft_data")}</span>
           <span>{t("ft_note")}</span>
         </div>

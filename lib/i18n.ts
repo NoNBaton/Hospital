@@ -6,6 +6,8 @@ const uz = {
   nav_analysis: "Tahlillar",
   nav_bookings: "Yozuvlarim",
   nav_partners: "Klinikalar uchun",
+  nav_doctors: "Shifokorlar",   // добавить
+  nav_pricing: "Tariflar",      // добавить
   theme: "Mavzu",
 
 partner: "Hamkor",
@@ -218,8 +220,10 @@ export type TKey = keyof Dict;
 const ru: Dict = {
   nav_find: "Больницы",
   nav_analysis: "Анализы",
-  nav_bookings: "Мои записи",
   nav_partners: "Для клиник",
+    nav_bookings: "Мои записи",
+  nav_doctors: "Врачи",         // добавить
+  nav_pricing: "Тарифы",        // добавить
   theme: "Тема",
 partner: "Рекомендуем · партнёр",
 bk_total: "Итого к оплате",
@@ -429,6 +433,8 @@ const en: Dict = {
   nav_find: "Hospitals",
   nav_analysis: "Lab results",
   nav_bookings: "My bookings",
+    nav_doctors: "Doctors",       // добавить
+  nav_pricing: "Pricing",       // добавить
   nav_partners: "For clinics",
   theme: "Theme",
 
