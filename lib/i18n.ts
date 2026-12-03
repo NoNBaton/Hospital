@@ -10,7 +10,7 @@ const uz = {
   nav_pricing: "Tariflar",      // добавить
   theme: "Mavzu",
 
-partner: "Hamkor",
+
 fam_limit: "Bepul limit tugadi: oyiga 1 ta tahlil. «Oila» obunasi cheklovsiz.",
 nav_family: "Oila",
 nav_about: "Loyiha haqida",
@@ -229,7 +229,7 @@ partner: "Рекомендуем · партнёр",
 bk_total: "Итого к оплате",
 bk_fee_note: "При онлайн-оплате берётся сервисный сбор. Оплата в клинике бесплатна.",
 
-partner: "Партнёр",
+
 fam_limit: "Бесплатный лимит исчерпан: 1 расшифровка в месяц. Подписка «Семья» без ограничений.",
 nav_family: "Семья",
 nav_about: "О сервисе",
