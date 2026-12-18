@@ -4019,3 +4019,1437 @@ body {
     transform: translateY(0);
   }
 }
+
+
+/* ================= Анимации ================= */
+@keyframes a-fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes a-fadeIn {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes a-slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-100%);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes a-pop {
+  0% {
+    opacity: 0;
+    transform: scale(.86) translateY(14px);
+  }
+
+  60% {
+    opacity: 1;
+    transform: scale(1.03);
+  }
+
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes a-shake {
+  0%, 100% {
+    transform: none;
+  }
+
+  20% {
+    transform: translateX(-7px);
+  }
+
+  40% {
+    transform: translateX(6px);
+  }
+
+  60% {
+    transform: translateX(-4px);
+  }
+
+  80% {
+    transform: translateX(3px);
+  }
+}
+
+@keyframes a-ring {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--bad) 55%, transparent);
+  }
+
+  100% {
+    box-shadow: 0 0 0 14px transparent;
+  }
+}
+
+@keyframes a-badge {
+  0%, 100% {
+    transform: scale(1);
+  }
+
+  50% {
+    transform: scale(1.25);
+  }
+}
+
+@keyframes a-wiggle {
+  0%, 100% {
+    transform: none;
+  }
+
+  25% {
+    transform: rotate(-6deg) scale(1.05);
+  }
+
+  75% {
+    transform: rotate(6deg) scale(1.05);
+  }
+}
+
+@keyframes a-ripple {
+  to {
+    transform: scale(4);
+    opacity: 0;
+  }
+}
+
+@keyframes a-drift {
+  0% {
+    transform: translate(0, 0) scale(1);
+  }
+
+  50% {
+    transform: translate(5vw, -4vh) scale(1.15);
+  }
+
+  100% {
+    transform: translate(-4vw, 5vh) scale(1);
+  }
+}
+
+@keyframes a-shine {
+  from {
+    transform: translateX(-120%) skewX(-20deg);
+  }
+
+  to {
+    transform: translateX(220%) skewX(-20deg);
+  }
+}
+
+/* страница и шапка */
+main>* {
+  animation: a-fadeUp .6s cubic-bezier(.2, .7, .2, 1) backwards;
+}
+
+main>*:nth-child(2) {
+  animation-delay: .08s;
+}
+
+main>*:nth-child(3) {
+  animation-delay: .16s;
+}
+
+main>*:nth-child(4) {
+  animation-delay: .24s;
+}
+
+.header {
+  animation: a-slideDown .55s cubic-bezier(.2, .7, .2, 1) backwards;
+}
+
+.footer {
+  animation: a-fadeIn 1s .3s backwards;
+}
+
+.logo:hover {
+  animation: a-wiggle .6s;
+}
+
+/* меню: подчёркивание растёт */
+.nav a::after {
+  content: "";
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 2px;
+  height: 2px;
+  background: var(--accent);
+  border-radius: 2px;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform .3s;
+}
+
+.nav a:hover::after, .nav a[aria-current="page"]::after {
+  transform: scaleX(1);
+}
+
+.nav a .count {
+  display: inline-block;
+  animation: a-badge 1.8s ease-in-out infinite;
+}
+
+/* кнопки */
+.btn, .icon-btn, .seg button {
+  transition: transform .18s, box-shadow .25s, background-color .25s, border-color .25s, color .25s, filter .25s, opacity .25s;
+}
+
+.btn {
+  position: relative;
+  overflow: hidden;
+}
+
+.btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px color-mix(in srgb, var(--accent) 22%, transparent);
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(0) scale(.96);
+  box-shadow: none;
+}
+
+.btn--accent::after, .btn--primary::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 40%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .35), transparent);
+  transform: translateX(-120%) skewX(-20deg);
+  pointer-events: none;
+}
+
+.btn--accent:hover::after, .btn--primary:hover::after {
+  animation: a-shine .8s;
+}
+
+.btn--sos {
+  animation: a-ring 1.8s ease-out infinite;
+}
+
+.icon-btn {
+  transition: transform .25s, border-color .15s;
+}
+
+.icon-btn:hover {
+  transform: rotate(25deg) scale(1.1);
+}
+
+.icon-btn:active {
+  transform: scale(.88);
+}
+
+.seg button:active {
+  transform: scale(.92);
+}
+
+.btn .ripple {
+  position: absolute;
+  width: 40px;
+  height: 40px;
+  margin: -20px 0 0 -20px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .45);
+  transform: scale(0);
+  animation: a-ripple .6s ease-out forwards;
+  pointer-events: none;
+}
+
+/* формы */
+.input, .select {
+  transition: border-color .2s, box-shadow .25s, transform .2s;
+}
+
+.input:focus {
+  transform: translateY(-1px);
+}
+
+.err {
+  animation: a-shake .45s;
+}
+
+/* модальные окна */
+.modal {
+  animation: a-fadeIn .25s both;
+  backdrop-filter: blur(6px);
+}
+
+.modal__box {
+  animation: a-pop .45s cubic-bezier(.2, .9, .3, 1.2) both;
+}
+
+.modal__body>* {
+  animation: a-fadeUp .4s backwards;
+}
+
+.modal__body>*:nth-child(1) {
+  animation-delay: .08s;
+}
+
+.modal__body>*:nth-child(2) {
+  animation-delay: .14s;
+}
+
+.modal__body>*:nth-child(3) {
+  animation-delay: .2s;
+}
+
+.modal__body>*:nth-child(4) {
+  animation-delay: .26s;
+}
+
+.modal__body>*:nth-child(5) {
+  animation-delay: .32s;
+}
+
+.modal__body>*:nth-child(6) {
+  animation-delay: .38s;
+}
+
+/* появление при прокрутке (ставит Animations.tsx) */
+[data-reveal] {
+  opacity: 0;
+  transform: translateY(28px) scale(.98);
+  transition: opacity .7s cubic-bezier(.2, .7, .2, 1), transform .7s cubic-bezier(.2, .7, .2, 1);
+  transition-delay: calc(var(--i, 0) * 70ms);
+}
+
+[data-reveal].in {
+  opacity: 1;
+  transform: none;
+}
+
+.card.in:hover, [data-lift]:hover {
+  transform: translateY(-5px);
+  transition-delay: 0s;
+}
+
+.card.in {
+  transition: opacity .7s, transform .3s cubic-bezier(.2, .7, .2, 1), border-color .15s, box-shadow .3s;
+}
+
+.item, .ticket, .review, .reco__card, .rec__card {
+  transition: background .15s, transform .25s, box-shadow .25s, border-color .2s;
+}
+
+.ticket:hover, .review:hover, .rec__card:hover {
+  transform: translateY(-4px);
+}
+
+/* плавающий фон под цвета сайта */
+body::before, body::after {
+  content: "";
+  position: fixed;
+  z-index: -1;
+  width: 46vmax;
+  height: 46vmax;
+  border-radius: 50%;
+  filter: blur(90px);
+  opacity: .12;
+  pointer-events: none;
+  animation: a-drift 22s ease-in-out infinite alternate;
+}
+
+body::before {
+  top: -15vmax;
+  left: -10vmax;
+  background: var(--accent);
+}
+
+body::after {
+  bottom: -18vmax;
+  right: -12vmax;
+  background: #14b8a6;
+  animation-duration: 28s;
+}
+
+:root[data-theme="dark"] body::before, :root[data-theme="dark"] body::after {
+  opacity: .18;
+}
+
+/* «уменьшить движение»: ваш блок выше уже сокращает анимации до 0.01ms, заставка при этом не зависает */
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal] {
+    opacity: 1;
+    transform: none;
+  }
+
+  body::before, body::after {
+    display: none;
+  }
+}
+
+/* ================= Анимации v2 ================= */
+@property --ang {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@keyframes a-fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes a-pageIn {
+  from {
+    opacity: 0;
+    transform: translateY(22px) scale(.99);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes a-fadeIn {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes a-slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-100%);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes a-pop {
+  0% {
+    opacity: 0;
+    transform: scale(.86) translateY(14px);
+  }
+
+  60% {
+    opacity: 1;
+    transform: scale(1.03);
+  }
+
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes a-shake {
+  0%, 100% {
+    transform: none;
+  }
+
+  20% {
+    transform: translateX(-7px);
+  }
+
+  40% {
+    transform: translateX(6px);
+  }
+
+  60% {
+    transform: translateX(-4px);
+  }
+
+  80% {
+    transform: translateX(3px);
+  }
+}
+
+@keyframes a-ring {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--bad) 55%, transparent);
+  }
+
+  100% {
+    box-shadow: 0 0 0 14px transparent;
+  }
+}
+
+@keyframes a-badge {
+  0%, 100% {
+    transform: scale(1);
+  }
+
+  50% {
+    transform: scale(1.25);
+  }
+}
+
+@keyframes a-wiggle {
+  0%, 100% {
+    transform: none;
+  }
+
+  25% {
+    transform: rotate(-6deg) scale(1.05);
+  }
+
+  75% {
+    transform: rotate(6deg) scale(1.05);
+  }
+}
+
+@keyframes a-ripple {
+  to {
+    transform: scale(4);
+    opacity: 0;
+  }
+}
+
+@keyframes a-drift {
+  0% {
+    transform: translate(0, 0) scale(1);
+  }
+
+  50% {
+    transform: translate(5vw, -4vh) scale(1.15);
+  }
+
+  100% {
+    transform: translate(-4vw, 5vh) scale(1);
+  }
+}
+
+@keyframes a-shine {
+  from {
+    transform: translateX(-120%) skewX(-20deg);
+  }
+
+  to {
+    transform: translateX(220%) skewX(-20deg);
+  }
+}
+
+@keyframes a-title {
+  from {
+    opacity: 0;
+    filter: blur(12px);
+    letter-spacing: .06em;
+    transform: translateY(24px);
+  }
+}
+
+@keyframes a-grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes a-sheen {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@keyframes a-spin {
+  to {
+    --ang: 360deg;
+  }
+}
+
+/* общее */
+html {
+  scrollbar-color: var(--rule-strong) transparent;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--accent) 30%, transparent);
+}
+
+/* полоса прогресса и свечение за курсором */
+.fx-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  z-index: 3000;
+  pointer-events: none;
+  transform-origin: left;
+  transform: scaleX(var(--p, 0));
+  background: linear-gradient(90deg, var(--accent), #14b8a6, var(--accent));
+  box-shadow: 0 0 10px color-mix(in srgb, var(--accent) 70%, transparent);
+}
+
+.fx-glow {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 380px;
+  height: 380px;
+  margin: -190px 0 0 -190px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 5;
+  opacity: 0;
+  transition: opacity .4s;
+  background: radial-gradient(circle, color-mix(in srgb, var(--accent) 13%, transparent), transparent 65%);
+}
+
+.fx-glow.on {
+  opacity: 1;
+}
+
+.fx-particle {
+  position: fixed;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 3100;
+}
+
+/* страница и шапка */
+main>* {
+  animation: a-fadeUp .6s cubic-bezier(.2, .7, .2, 1) backwards;
+}
+
+main>*:nth-child(2) {
+  animation-delay: .08s;
+}
+
+main>*:nth-child(3) {
+  animation-delay: .16s;
+}
+
+main>*:nth-child(4) {
+  animation-delay: .24s;
+}
+
+main.page-in>* {
+  animation: a-pageIn .55s cubic-bezier(.2, .7, .2, 1) backwards;
+}
+
+.header {
+  animation: a-slideDown .55s cubic-bezier(.2, .7, .2, 1) backwards;
+  transition: box-shadow .3s;
+}
+
+html[data-scrolled] .header {
+  box-shadow: 0 1px 0 var(--rule), 0 10px 30px color-mix(in srgb, var(--accent) 14%, transparent);
+}
+
+.footer {
+  animation: a-fadeIn 1s .3s backwards;
+}
+
+.logo:hover {
+  animation: a-wiggle .6s;
+}
+
+/* заголовки */
+.hero h1, .pagehead h1 {
+  animation: a-title .9s cubic-bezier(.2, .7, .2, 1) .15s backwards;
+}
+
+.hero h1::after, .pagehead h1::after {
+  transform-origin: left;
+  animation: a-grow .8s .7s cubic-bezier(.2, .7, .2, 1) backwards;
+}
+
+.hero h1 em {
+  background: linear-gradient(90deg, var(--accent), #14b8a6, var(--accent));
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: a-sheen 4s linear infinite;
+}
+
+.hero__sub, .pagehead p {
+  animation: a-fadeUp .7s .4s backwards;
+}
+
+.hero__cta {
+  animation: a-fadeUp .7s .55s backwards;
+}
+
+.hero__side {
+  animation: a-pop .8s .35s backwards;
+}
+
+.stat {
+  animation: a-fadeUp .6s backwards;
+}
+
+.stat:nth-child(1) {
+  animation-delay: .55s;
+}
+
+.stat:nth-child(2) {
+  animation-delay: .65s;
+}
+
+.stat:nth-child(3) {
+  animation-delay: .75s;
+}
+
+.stat:nth-child(4) {
+  animation-delay: .85s;
+}
+
+/* меню */
+.nav a::after {
+  content: "";
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 2px;
+  height: 2px;
+  background: var(--accent);
+  border-radius: 2px;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform .3s;
+}
+
+.nav a:hover::after, .nav a[aria-current="page"]::after {
+  transform: scaleX(1);
+}
+
+.nav a .count {
+  display: inline-block;
+  animation: a-badge 1.8s ease-in-out infinite;
+}
+
+/* кнопки */
+.btn, .icon-btn, .seg button {
+  transition: transform .18s, box-shadow .25s, background-color .25s, border-color .25s, color .25s, filter .25s, opacity .25s;
+}
+
+.btn {
+  position: relative;
+  overflow: hidden;
+}
+
+.btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px color-mix(in srgb, var(--accent) 22%, transparent);
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(0) scale(.96);
+  box-shadow: none;
+}
+
+.btn--accent, .btn--primary, .btn--sos {
+  transform: translate(var(--tx, 0px), var(--ty, 0px));
+}
+
+.btn--accent:hover:not(:disabled), .btn--primary:hover:not(:disabled), .btn--sos:hover:not(:disabled) {
+  transform: translate(var(--tx, 0px), calc(var(--ty, 0px) - 2px));
+}
+
+.btn--accent:active:not(:disabled), .btn--primary:active:not(:disabled), .btn--sos:active:not(:disabled) {
+  transform: scale(.95);
+}
+
+.btn--accent::after, .btn--primary::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 40%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .35), transparent);
+  transform: translateX(-120%) skewX(-20deg);
+  pointer-events: none;
+}
+
+.btn--accent:hover::after, .btn--primary:hover::after {
+  animation: a-shine .8s;
+}
+
+.btn--sos {
+  animation: a-ring 1.8s ease-out infinite;
+}
+
+.icon-btn {
+  transition: transform .25s, border-color .15s;
+}
+
+.icon-btn:hover {
+  transform: rotate(25deg) scale(1.1);
+}
+
+.icon-btn:active {
+  transform: scale(.88);
+}
+
+.seg button:active {
+  transform: scale(.92);
+}
+
+.btn .ripple {
+  position: absolute;
+  width: 40px;
+  height: 40px;
+  margin: -20px 0 0 -20px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .45);
+  transform: scale(0);
+  animation: a-ripple .6s ease-out forwards;
+  pointer-events: none;
+}
+
+/* формы */
+.input, .select {
+  transition: border-color .2s, box-shadow .25s, transform .2s;
+}
+
+.input:focus {
+  transform: translateY(-1px);
+}
+
+.err {
+  animation: a-shake .45s;
+}
+
+/* модальные окна */
+.modal {
+  animation: a-fadeIn .25s both;
+  backdrop-filter: blur(6px);
+}
+
+.modal__box {
+  animation: a-pop .45s cubic-bezier(.2, .9, .3, 1.2) both;
+}
+
+.modal__body>* {
+  animation: a-fadeUp .4s backwards;
+}
+
+.modal__body>*:nth-child(1) {
+  animation-delay: .08s;
+}
+
+.modal__body>*:nth-child(2) {
+  animation-delay: .14s;
+}
+
+.modal__body>*:nth-child(3) {
+  animation-delay: .2s;
+}
+
+.modal__body>*:nth-child(4) {
+  animation-delay: .26s;
+}
+
+.modal__body>*:nth-child(5) {
+  animation-delay: .32s;
+}
+
+.modal__body>*:nth-child(6) {
+  animation-delay: .38s;
+}
+
+/* появление при прокрутке */
+[data-reveal] {
+  opacity: 0;
+  transform: translateY(28px) scale(.98);
+  transition: opacity .7s cubic-bezier(.2, .7, .2, 1), transform .7s cubic-bezier(.2, .7, .2, 1);
+  transition-delay: calc(var(--i, 0) * 80ms);
+}
+
+[data-reveal].in {
+  opacity: 1;
+  transform: none;
+}
+
+/* карточки: spotlight, наклон, бегущая рамка */
+.card, .reco__card, .rec__card, .review, .ticket, .about__card, .extra__item {
+  position: relative;
+}
+
+:is(.card, .reco__card, .rec__card, .review, .ticket, .about__card, .extra__item)::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .3s;
+  background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--accent) 16%, transparent), transparent 70%);
+}
+
+:is(.card, .reco__card, .rec__card, .review, .ticket, .about__card, .extra__item):hover::before {
+  opacity: 1;
+}
+
+.card::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 2px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .3s;
+  background: conic-gradient(from var(--ang), transparent 0 65%, var(--accent), #14b8a6, transparent);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: a-spin 3s linear infinite;
+}
+
+.card:hover::after {
+  opacity: 1;
+}
+
+.card.in, .reco__card, .rec__card {
+  transition: opacity .7s, transform .2s ease-out, border-color .2s, box-shadow .3s;
+  transition-delay: 0s;
+}
+
+.card.in:hover, .reco__card:hover, .rec__card:hover, [data-lift]:hover {
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(-5px);
+  box-shadow: 0 18px 40px color-mix(in srgb, var(--accent) 20%, transparent);
+}
+
+.item, .ticket, .review {
+  transition: background .15s, transform .25s, box-shadow .25s, border-color .2s;
+}
+
+.ticket:hover, .review:hover {
+  transform: translateY(-4px);
+}
+
+/* фон: плывёт и смещается при прокрутке */
+body::before, body::after {
+  content: "";
+  position: fixed;
+  z-index: -1;
+  width: 46vmax;
+  height: 46vmax;
+  border-radius: 50%;
+  filter: blur(90px);
+  opacity: .12;
+  pointer-events: none;
+  animation: a-drift 22s ease-in-out infinite alternate;
+}
+
+body::before {
+  top: -15vmax;
+  left: -10vmax;
+  background: var(--accent);
+  translate: 0 calc(var(--sy, 0) * -0.06px);
+}
+
+body::after {
+  bottom: -18vmax;
+  right: -12vmax;
+  background: #14b8a6;
+  animation-duration: 28s;
+  translate: 0 calc(var(--sy, 0) * 0.05px);
+}
+
+:root[data-theme="dark"] body::before, :root[data-theme="dark"] body::after {
+  opacity: .18;
+}
+
+/* «уменьшить движение» */
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal] {
+    opacity: 1;
+    transform: none;
+  }
+
+  body::before, body::after, .fx-progress, .fx-glow {
+    display: none;
+  }
+
+  .hero h1 em {
+    animation: none;
+    color: var(--accent);
+    background: none;
+  }
+}
+
+/* ================= Polish v3: «дорогой» вид ================= */
+:root {
+  --ease: cubic-bezier(.22, 1, .36, 1);
+  --sh-1: 0 1px 2px rgba(11, 31, 58, .06), 0 2px 6px rgba(11, 31, 58, .04);
+  --sh-2: 0 2px 4px rgba(11, 31, 58, .05), 0 8px 20px -4px rgba(11, 31, 58, .08), 0 20px 40px -12px rgba(21, 89, 214, .10);
+  --sh-3: 0 4px 8px rgba(11, 31, 58, .06), 0 18px 36px -8px rgba(11, 31, 58, .12), 0 36px 70px -18px rgba(21, 89, 214, .22);
+  --hair: color-mix(in srgb, var(--ink) 9%, transparent);
+}
+
+:root[data-theme="dark"] {
+  --sh-1: 0 1px 2px rgba(0, 0, 0, .4);
+  --sh-2: 0 2px 4px rgba(0, 0, 0, .35), 0 12px 28px -6px rgba(0, 0, 0, .5);
+  --sh-3: 0 6px 12px rgba(0, 0, 0, .4), 0 28px 60px -12px rgba(0, 0, 0, .65);
+  --hair: color-mix(in srgb, var(--ink) 12%, transparent);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --sh-1: 0 1px 2px rgba(0, 0, 0, .4);
+    --sh-2: 0 2px 4px rgba(0, 0, 0, .35), 0 12px 28px -6px rgba(0, 0, 0, .5);
+    --sh-3: 0 6px 12px rgba(0, 0, 0, .4), 0 28px 60px -12px rgba(0, 0, 0, .65);
+    --hair: color-mix(in srgb, var(--ink) 12%, transparent);
+  }
+}
+
+/* типографика */
+body {
+  text-rendering: optimizeLegibility;
+  font-feature-settings: "kern", "liga", "calt", "ss01";
+}
+
+h1, h2, h3 {
+  letter-spacing: -0.035em;
+}
+
+.hero h1, .pagehead h1 {
+  font-weight: 700;
+  line-height: 1.04;
+}
+
+.hero__sub, .pagehead p {
+  line-height: 1.65;
+}
+
+.num, .stat__v strong, .kpis strong, .route__kpis strong {
+  font-variant-numeric: tabular-nums;
+}
+
+/* полоса прокрутки и фокус */
+html {
+  scrollbar-width: thin;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--rule-strong);
+  border-radius: 999px;
+  border: 3px solid var(--bg);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--muted);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 6px;
+  transition: outline-offset .15s var(--ease);
+}
+
+/* шапка-стекло */
+.header {
+  background: color-mix(in srgb, var(--bg) 70%, transparent) !important;
+  -webkit-backdrop-filter: saturate(180%) blur(16px);
+  backdrop-filter: saturate(180%) blur(16px);
+  box-shadow: 0 1px 0 var(--hair) !important;
+}
+
+html[data-scrolled] .header {
+  box-shadow: 0 1px 0 var(--hair), 0 12px 32px -12px color-mix(in srgb, var(--accent) 25%, transparent) !important;
+}
+
+.nav a {
+  border-radius: 10px;
+  transition: background .2s var(--ease), color .2s var(--ease);
+}
+
+/* главная: живой градиент + зерно */
+.hero {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--bg) !important;
+}
+
+.hero>* {
+  position: relative;
+  z-index: 1;
+}
+
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: -20%;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(40% 50% at 18% 20%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 70%),
+    radial-gradient(35% 45% at 82% 30%, color-mix(in srgb, #14b8a6 20%, transparent), transparent 70%),
+    radial-gradient(45% 50% at 55% 95%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 70%);
+  background-size: 140% 140%;
+  animation: p-mesh 18s ease-in-out infinite alternate;
+}
+
+.hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: .06;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+@keyframes p-mesh {
+  0% {
+    background-position: 0% 0%;
+    transform: scale(1);
+  }
+
+  100% {
+    background-position: 100% 80%;
+    transform: scale(1.08);
+  }
+}
+
+.hero__side {
+  box-shadow: var(--sh-3) !important;
+  border-color: var(--hair) !important;
+  background: color-mix(in srgb, var(--bg) 82%, transparent) !important;
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+/* кнопки */
+.btn {
+  box-shadow: var(--sh-1);
+  transition: transform .35s var(--ease), box-shadow .35s var(--ease), background-color .2s, border-color .2s, color .2s, filter .2s;
+}
+
+.btn--accent, .btn--primary {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 86%, #fff) 0%, var(--accent) 100%) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .28), 0 1px 2px rgba(0, 0, 0, .18), 0 10px 22px -8px color-mix(in srgb, var(--accent) 65%, transparent);
+}
+
+.btn--accent:hover:not(:disabled), .btn--primary:hover:not(:disabled) {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), 0 2px 4px rgba(0, 0, 0, .18), 0 16px 30px -8px color-mix(in srgb, var(--accent) 75%, transparent);
+}
+
+.btn--ghost:hover:not(:disabled) {
+  background: var(--panel) !important;
+}
+
+/* карточки и блоки */
+.card, .reco__card, .rec__card, .review, .ticket, .fam, .finder, .an, .pt, .nd, .about__steps, .about__card, .extra__item {
+  border-color: var(--hair) !important;
+  box-shadow: var(--sh-2) !important;
+}
+
+.card.in:hover, .reco__card:hover, .rec__card:hover, [data-lift]:hover {
+  box-shadow: var(--sh-3) !important;
+  transform: perspective(1200px) rotateX(calc(var(--rx, 0deg) * .5)) rotateY(calc(var(--ry, 0deg) * .5)) translateY(-4px) !important;
+}
+
+.card, .reco__card, .rec__card {
+  transition: transform .5s var(--ease), box-shadow .5s var(--ease), border-color .3s, opacity .7s !important;
+}
+
+.card__ico {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 20%, transparent);
+  transition: transform .5s var(--ease);
+}
+
+.card:hover .card__ico {
+  transform: scale(1.1) rotate(-6deg);
+}
+
+/* приглушаем прошлые эффекты */
+.fx-glow {
+  opacity: 0 !important;
+  width: 520px;
+  height: 520px;
+  margin: -260px 0 0 -260px;
+}
+
+.fx-glow.on {
+  opacity: .55 !important;
+}
+
+.fx-particle {
+  width: 5px;
+  height: 5px;
+}
+
+.fx-progress {
+  height: 2px;
+}
+
+/* поля и списки */
+.input, .select {
+  background: color-mix(in srgb, var(--bg) 92%, var(--panel));
+  border-color: var(--hair);
+  transition: border-color .2s, box-shadow .3s var(--ease), background .2s;
+}
+
+.input:hover, .select:hover {
+  border-color: var(--rule-strong);
+}
+
+.input:focus, .select:focus {
+  background: var(--bg);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 18%, transparent), var(--sh-1);
+}
+
+.item {
+  transition: background .2s var(--ease), padding-left .3s var(--ease), border-color .2s;
+}
+
+.item:hover {
+  padding-left: 20px;
+}
+
+.chip, .tag, .status {
+  transition: background .2s, border-color .2s, color .2s, transform .3s var(--ease);
+}
+
+.chip:hover {
+  transform: translateY(-1px);
+  border-color: var(--accent);
+}
+
+/* окна */
+.modal {
+  background: color-mix(in srgb, #050b16 55%, transparent);
+  -webkit-backdrop-filter: blur(10px) saturate(140%);
+  backdrop-filter: blur(10px) saturate(140%);
+}
+
+.modal__box {
+  box-shadow: var(--sh-3) !important;
+  border-color: var(--hair) !important;
+}
+
+.modal__head {
+  background: color-mix(in srgb, var(--bg) 85%, transparent);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+
+/* секции и подвал */
+.section__head h2 {
+  font-weight: 700;
+}
+
+.footer {
+  background: linear-gradient(180deg, var(--panel), var(--bg));
+}
+
+/* единый «характер» движения */
+[data-reveal] {
+  transition-timing-function: var(--ease) !important;
+}
+
+.modal__box {
+  animation-timing-function: var(--ease) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero::before {
+    animation: none;
+  }
+}
+
+
+/* ================= Scroll v4 ================= */
+@keyframes r-up {
+  from {
+    opacity: 0;
+    transform: translateY(44px);
+  }
+}
+
+@keyframes r-left {
+  from {
+    opacity: 0;
+    transform: translateX(-56px);
+  }
+}
+
+@keyframes r-right {
+  from {
+    opacity: 0;
+    transform: translateX(56px);
+  }
+}
+
+@keyframes r-zoom {
+  from {
+    opacity: 0;
+    transform: scale(.88) translateY(20px);
+  }
+}
+
+@keyframes r-blur {
+  from {
+    opacity: 0;
+    transform: translateY(36px) scale(.98);
+    filter: blur(14px);
+  }
+}
+
+/* состояние до появления: скрыто; после: анимация со своей задержкой (--i) */
+[data-reveal] {
+  opacity: 1;
+  transform: none;
+  transition-delay: 0s;
+}
+
+[data-reveal]:not([data-in]) {
+  opacity: 0;
+}
+
+[data-reveal][data-in] {
+  animation: r-up .9s var(--ease, cubic-bezier(.22, 1, .36, 1)) calc(var(--i, 0) * 90ms) backwards;
+}
+
+[data-reveal="left"][data-in] {
+  animation-name: r-left;
+}
+
+[data-reveal="right"][data-in] {
+  animation-name: r-right;
+}
+
+[data-reveal="zoom"][data-in] {
+  animation-name: r-zoom;
+}
+
+[data-reveal="blur"][data-in] {
+  animation-name: r-blur;
+  animation-duration: 1.1s;
+}
+
+/* параллакс главного экрана (--sy обновляет Animations.tsx) */
+.hero__main {
+  translate: 0 calc(var(--sy, 0) * -0.14px);
+  opacity: max(0, calc(1 - var(--sy, 0) / 650));
+  will-change: translate, opacity;
+}
+
+.hero__side {
+  translate: 0 calc(var(--sy, 0) * -0.07px);
+  will-change: translate;
+}
+
+.hero::before {
+  translate: 0 calc(var(--sy, 0) * 0.18px);
+}
+
+/* шапка уменьшается при прокрутке (только когда меню в одну строку) */
+@media (min-width: 1281px) {
+  .header__in {
+    transition: height .35s var(--ease, cubic-bezier(.22, 1, .36, 1)) !important;
+  }
+
+  html[data-scrolled] .header .header__in {
+    height: 54px !important;
+  }
+}
+
+/* кнопка «наверх» с кольцом прогресса */
+.fx-top {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 2500;
+  width: 46px;
+  height: 46px;
+  border: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--accent);
+  cursor: pointer;
+  isolation: isolate;
+  background: conic-gradient(var(--accent) calc(var(--p, 0) * 360deg), var(--rule) 0);
+  box-shadow: 0 8px 24px -6px color-mix(in srgb, var(--accent) 45%, transparent);
+  opacity: 0;
+  transform: translateY(14px) scale(.8);
+  pointer-events: none;
+  transition: opacity .3s, transform .4s var(--ease, cubic-bezier(.22, 1, .36, 1));
+}
+
+.fx-top::before {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border-radius: 50%;
+  background: var(--bg);
+  z-index: -1;
+}
+
+.fx-top.show {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+
+.fx-top.show:hover {
+  transform: translateY(-3px);
+}
+
+.fx-top.show:active {
+  transform: scale(.92);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal]:not([data-in]) {
+    opacity: 1;
+  }
+
+  [data-reveal][data-in] {
+    animation: none;
+  }
+
+  .hero__main, .hero__side, .hero::before {
+    translate: none;
+    opacity: 1;
+  }
+
+  .fx-top {
+    transition: none;
+  }
+}

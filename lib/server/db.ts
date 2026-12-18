@@ -12,6 +12,11 @@ export type User = {
   name: string;
   salt: string;
   hash: string;
+  // секретное слово для восстановления пароля (хранится только хэш)
+  secretSalt?: string;
+  secretHash?: string;
+  resetFails?: number; // неверные попытки подряд
+  resetLockUntil?: number; // до этого времени восстановление закрыто
   createdAt: string;
   planUntil: string | null; // подписка «Семья» активна, пока дата в будущем
 };

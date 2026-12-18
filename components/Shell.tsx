@@ -8,6 +8,8 @@ import { BookingsProvider, useBookings } from "./BookingsContext";
 import { PlacesProvider } from "./PlacesContext";
 import Icon from "./Icon";
 import Splash from "./Splash";
+
+import Animations from "./Animations";
 import Logo from "./Logo";
 import { LANGS } from "@/lib/i18n";
 import { NAV, FOOTER_NAV } from "@/lib/nav";
@@ -34,7 +36,7 @@ function Chrome({ children }: { children: React.ReactNode }) {
   return (
     <>
       <Splash />
-
+<Animations />
       <header className="header">
         <div className="wrap header__in">
           <Link href="/" className="logo" aria-label="Navbat-free">
