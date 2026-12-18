@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { loadDb, save } from "@/lib/server/db";
 import { hashPw, ipOf, samePw, setSession, throttled } from "@/lib/server/auth";
 import { normalizeWord } from "@/lib/server/secretWord";
-
+import { notifyAdmin } from "@/lib/server/notify";
 export const runtime = "nodejs";
 
 const MAX_FAILS = 5;
